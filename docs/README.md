@@ -12,6 +12,7 @@ docs/
 ├── coding-standards.md  # naming, formatting, review checklist
 ├── testing.md           # how tests are organized, how to run them
 ├── codegen.md           # MATLAB/Simulink Coder workflow
+├── modelado_dlim.md     # modelado e identificación del DLIM H8 (Duncan + dq)
 └── decisions/           # one markdown file per significant decision (ADR)
     └── YYYY-MM-DD-<topic>.md
 ```
