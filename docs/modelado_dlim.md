@@ -220,6 +220,14 @@ Así que, ajustando una recta de ω/F frente a ω², se obtiene `Tr = √(b/a)` 
 - Por eso se fija **fFit = 24 Hz**.
 - Si se fuerza la recta con más frecuencias (hasta 30 Hz): Tr = 25,1 ms y Fmax = 1181 N (error 11,5 %), peor justo en la zona de trabajo.
 
+![Validez de la recta: linealización a s = 1 y error según la frecuencia máxima](img/modelado_dlim/rb_fig1.png)
+
+*Figura 1 — "Validez de la recta" ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx), inicio). Izquierda: puntos ω/F frente a ω², coloreados por frecuencia; por encima de ~24 Hz dejan de estar en línea recta. Derecha: error de la recta según la frecuencia máxima usada (límite del 3 %).*
+
+![Error de la recta según hasta dónde se ajusta](img/modelado_dlim/altas_fig1.png)
+
+*Figura 2 — "Validez de la recta" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §2). La misma curva de error que la figura 1, a mayor tamaño: ≤ 3 % hasta 24 Hz y se dispara a partir de 42 Hz. Más allá de 45 Hz no aparecen puntos porque la ordenada `a` sale negativa y no existe Tr.*
+
 ### 4.3 Resultados (100 A, 3–24 Hz)
 
 | Magnitud | Valor |
@@ -234,6 +242,24 @@ Así que, ajustando una recta de ω/F frente a ω², se obtiene `Tr = √(b/a)` 
 | Lm0 (con Llr = 0) | 5,085 mH |
 | Rr = Lr/Tr | 0,2494 Ω |
 | Error del ajuste | 2,2 % |
+
+Salida de MATLAB ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx)):
+
+```text
+a = 2.3326e-02, b = 9.7015e-06
+Tr = 20.39 ms, K = 42.87
+f_sl óptima = 7.80 Hz, Fmax = 1051 N
+Lm0^2/Lr = 5.085 mH
+Lm0 = 5.085 mH, Rr = 0.2494 ohm
+```
+
+![Linealización a s = 1 entre 3 y 24 Hz con la recta ajustada](img/modelado_dlim/rb_fig3.png)
+
+*Figura 3 — "Linealización (s = 1, 3-24 Hz)" ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx)). Los puntos del Excel hasta 24 Hz caen sobre la recta ajustada.*
+
+![Fuerza JMAG a 100 A y s = 1 frente al modelo](img/modelado_dlim/rb_fig2.png)
+
+*Figura 4 — "Fuerza JMAG a 100 A" ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx)). Fuerza del Excel a s = 1 (continua) y modelo con Tr y K (discontinua). Coinciden hasta el límite del ajuste (24 Hz, línea punteada); por encima, el modelo da más fuerza que el JMAG (ver [sección 9](#9-paso-6--comportamiento-a-f_sl-alta)).*
 
 **Saturación:** las hojas de 50 a 100 A dan el mismo F/I² (cocientes entre 0,97 y 1,01). **No hay saturación hasta 100 A**, así que los parámetros valen para todo ese rango de corriente.
 
@@ -271,6 +297,22 @@ Así que, ajustando una recta de ω/F frente a ω², se obtiene `Tr = √(b/a)` 
 | Sin efecto de borde | 15,6 % |
 | D física 4τ = 0,456 m | 27,8 % |
 | **D_ef = 1,765 m** | **7,1 %** |
+
+Salida de MATLAB ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx)):
+
+```text
+Puntos usados: 202
+D_ef = 1.765 m, error = 7.1 %
+Con la D física (4*tau = 0.456 m): error = 27.8 %
+```
+
+![Error del modelo frente a D, con el mínimo en D_ef y la marca de la D física](img/modelado_dlim/rb_fig4.png)
+
+*Figura 5 — "Error del modelo frente a D" ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx)). El error tiene un mínimo claro en D_ef ≈ 1,76 m (rojo). Con la D física (negro, 0,456 m) el error es mucho mayor.*
+
+![Fuerza del Excel frente al modelo con D_ef para s = 0,2, 0,4, 0,6 y 0,8](img/modelado_dlim/rb_fig5.png)
+
+*Figura 6 — "Excel (o) frente a modelo con D_ef (-)" ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx)). Fuerza frente a f para cuatro valores de slip: círculos = JMAG, líneas = modelo con D_ef.*
 
 ### 5.3 Por qué D_ef no es la longitud física
 
@@ -357,12 +399,52 @@ p_planta = [Rs L_ls Lm0 L_lr Rr tau_p D_ef];
 | 2,462 | 4,940 | 0,0071 |
 | 6,019 | 4,730 | 0,0174 |
 
+Salida de MATLAB completa ([`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx)), tabla `R`. Los errores están en %. La última columna (`a_ms2`) es la aceleración que daría esa fuerza con 250 kg:
+
+```text
+     s     f_Hz     v_ms     Vqs_V     I_sim_A    F_sim_N    F_teo_N    F_excel_N    err_sim_teo    err_sim_excel    a_ms2
+    ___    ____    ______    ______    _______    _______    _______    _________    ___________    _____________    ______
+
+    0.6     12     1.0944    62.402      100      1018.9     1018.9      1040.7       1.4398e-05       -2.0909       4.0757
+    0.4     18     2.4624    75.316      100      983.33     983.33      1013.8       1.2942e-05         -3.01       3.9333
+    0.2     33     6.0192    108.51      100       872.4      872.4      932.48      -4.8677e-07       -6.4422       3.4896
+```
+
+Tabla `T_borde`: Lme y Rme de Simulink frente a la fórmula de Duncan:
+
+```text
+     v_ms     Lme_sim_mH    Lme_teo_mH    Rme_sim_ohm    Rme_teo_ohm
+    ______    __________    __________    ___________    ___________
+
+    1.0944      5.0205        5.0205       0.0031619      0.0031619
+    2.4624      4.9399        4.9399       0.0071144      0.0071144
+    6.0192      4.7304        4.7304        0.017391       0.017391
+```
+
+#### Transitorios de los tres casos
+
+Cada figura tiene tres paneles. Arriba: la fuerza, con las líneas de la fuerza teórica (rojo) y del Excel (negro). En medio: iqs e ids. Abajo: Lme y Rme.
+
+| Caso 1: s = 0,6, f = 12 Hz | Caso 2: s = 0,4, f = 18 Hz | Caso 3: s = 0,2, f = 33 Hz |
+|---|---|---|
+| ![Caso 1](img/modelado_dlim/vcte_fig1.png) | ![Caso 2](img/modelado_dlim/vcte_fig2.png) | ![Caso 3](img/modelado_dlim/vcte_fig3.png) |
+
+*Figuras 7–9 — "Caso 1/2/3: s = …, f = … Hz" ([`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx)). En los paneles de abajo, Lme y Rme salen planas porque la velocidad es constante (ver la nota sobre el *Sample time* en 8.3).*
+
+![Lme y Rme frente a v: fórmula de Duncan, Simulink y valor teórico](img/modelado_dlim/vcte_fig4.png)
+
+*Figura 10 — "Efecto de borde: Lme y Rme frente a v" ([`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx)). La curva es la fórmula de Duncan entre 0 y 15 m/s; los círculos (Simulink) y las aspas (teórico) caen sobre ella. Es la **verificación** de que el bloque de efecto de borde está bien programado.*
+
 ### 8.3 Interpretación
 
 Conviene distinguir dos preguntas:
 
 - **Verificación** (¿está bien programado?): Simulink = cálculo a mano (error ≈ 10⁻⁵ %). Lme y Rme coinciden con la fórmula. ✅
 - **Validación** (¿se parece al motor real?): el modelo queda **2–6 % por debajo** del JMAG.
+
+![Validación con JMAG: fuerza frente a v y error de Simulink frente a JMAG](img/modelado_dlim/vcte_fig5.png)
+
+*Figura 11 — "Validación con JMAG" ([`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx), final). Izquierda: fuerza a 100 A y f_sl ≈ 7 Hz frente a v, del JMAG y de Simulink. Derecha: error de Simulink frente al JMAG (−2,1 %, −3,0 % y −6,4 %).*
 
 Más detalles:
 
@@ -391,6 +473,17 @@ Con parámetros constantes, a s = 1 el modelo **sobreestima siempre la fuerza** 
 | 60 | 190 | 269 | +41,5 % |
 | 69 | 124 | 235 | +88,9 % |
 
+![Parámetros constantes: fuerza a s = 1 y error del modelo constante](img/modelado_dlim/altas_fig2.png)
+
+*Figura 12 — "Parámetros constantes" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §3). Izquierda: Excel a s = 1 frente al modelo con parámetros constantes. Derecha: error por frecuencia; por encima de 24 Hz es siempre positivo (el modelo da más fuerza de la real).*
+
+Salida de MATLAB de las secciones 1–2 del script (vuelve a calcular los parámetros base):
+
+```text
+fFit elegida: 24 Hz
+Tr = 20.39 ms, Lm0 = 5.085 mH, Rr = 0.2494 ohm
+```
+
 **Causa física probable:** el raíl es una placa maciza. A f_sl alta el campo penetra menos en el aluminio (**efecto pelicular**: profundidad δ ≈ 30 mm a 8 Hz, 17 mm a 24 Hz, 12 mm a 50 Hz) y la corriente se redistribuye. Un circuito con R y L fijos deja de representarlo. **[SIN CONFIRMAR]**: falta el espesor del raíl para comparar con δ.
 
 ### 9.2 Dos explicaciones probadas
@@ -400,6 +493,16 @@ Cada una reproduce la fila s = 1 exactamente (comprobado sustituyendo: error 10�
 - **A: Rr variable, Lm fijo.** Sale una ecuación de 2.º grado en Rr. Rr baja de forma gradual hasta el 52 % (0,249 → 0,131 Ω a 69 Hz).
 - **B: Lm variable, Rr fijo.** Sale una ecuación de 1.er grado en Lm². Lm baja más deprisa: 74 % a 27 Hz, 60 % a 30 Hz, 12 % a 69 Hz (5,09 → 0,60 mH).
 
+Salida de MATLAB (comprobación por sustitución):
+
+```text
+Comprobación (f > fFit): error máx. hipótesis A = 1.6e-12 %, B = 2.3e-14 %
+```
+
+![Cuánto tiene que cambiar Rr (hipótesis A) o Lm (hipótesis B) frente a f_sl](img/modelado_dlim/altas_fig3.png)
+
+*Figura 13 — "Las dos hipótesis" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §4). Porcentaje del valor a baja frecuencia que necesita cada parámetro para reproducir la fila s = 1. Hasta 24 Hz los dos se dejan constantes (100 %).*
+
 ### 9.3 Prueba independiente con los puntos en movimiento
 
 | Hipótesis | D_ef [m] | Error total | f_sl ≤ 24 Hz | f_sl > 24 Hz |
@@ -407,6 +510,21 @@ Cada una reproduce la fila s = 1 exactamente (comprobado sustituyendo: error 10�
 | Constante | 1,764 | 7,13 % | 4,20 % | 11,47 % |
 | A: Rr variable | 1,794 | 4,85 % | 4,20 % | 6,15 % |
 | B: Lm variable | 1,805 | 5,01 % | 4,20 % | 6,56 % |
+
+Salida de MATLAB (tabla `res`; errores rms en %, «bajo» = f_sl ≤ 24 Hz, «alto» = f_sl > 24 Hz):
+
+```text
+       Hipotesis        D_ef_m    err_total    err_fsl_bajo    err_fsl_alto
+    ________________    ______    _________    ____________    ____________
+
+    "Constante"          1.764     7.1322         4.1959          11.467
+    "A: Rr variable"    1.7936     4.8493         4.1976          6.1487
+    "B: Lm variable"    1.8054     5.0085         4.2024          6.5635
+```
+
+![Error en los puntos en movimiento frente a f_sl para las tres hipótesis](img/modelado_dlim/altas_fig4.png)
+
+*Figura 14 — "Prueba con puntos en movimiento" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §5). |Error| de cada punto frente a f_sl. Por debajo de 24 Hz las tres hipótesis se solapan. Por encima, la constante (azul) se dispara y A y B se quedan más abajo. Los puntos con f_sl < 3 Hz tienen 8–14 % de error en las tres.*
 
 ### 9.4 Conclusiones
 
@@ -432,22 +550,24 @@ Cada una reproduce la fila s = 1 exactamente (comprobado sustituyendo: error 10�
 
 ## 10. Mapa de figuras
 
-Todas las figuras se generan al ejecutar los *live scripts* de [`models/`](../models/).
+Todas las figuras se generan al ejecutar los *live scripts* de [`models/`](../models/). Las imágenes de este documento son las que hay guardadas dentro de cada `.mlx`; se han extraído sin modificar a [`docs/img/modelado_dlim/`](img/modelado_dlim/). Las de `Resultados_v_cte.mlx` son pequeñas porque el script las guarda así. Si cambian los resultados, hay que volver a ejecutar el script y volver a extraer las imágenes.
 
-| Figura (título) | Archivo y sección | Qué muestra |
-|---|---|---|
-| *Validez de la recta*: "Linealización (s = 1)" + "Error de la recta" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) (inicio) | Puntos ω/F frente a ω² coloreados por frecuencia; error de la recta según la frecuencia máxima (límite 3 %) |
-| "Fuerza JMAG a 100 A" (Excel s = 1 + modelo + línea de 24 Hz) | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | Curva de fuerza a s = 1 y modelo con Tr, K; se separa por encima de 24 Hz |
-| "Linealización (s = 1, 3-24 Hz)" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | Recta ajustada sobre los puntos hasta 24 Hz |
-| "Error del modelo frente a D" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | Curva de error con mínimo en D_ef; marca de la D física |
-| "Excel (o) frente a modelo con D_ef (-)" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | Fuerza frente a f para s = 0,2/0,4/0,6/0,8: puntos JMAG y líneas del modelo |
-| "Caso 1/2/3: s = …, f = … Hz" (3 figuras) | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) | Transitorio de F (con líneas teórica y Excel), iqs/ids, Lme/Rme |
-| "Efecto de borde: Lme y Rme frente a v" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) | Fórmula de Duncan 0–15 m/s + puntos de Simulink y teóricos (verificación) |
-| "Validación con JMAG" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) (final) | F frente a v (JMAG y Simulink) y error frente a v (validación) |
-| "Validez de la recta" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §2 | Error de la recta según la frecuencia máxima |
-| "Parámetros constantes" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §3 | Excel frente al modelo constante a s = 1 y error por frecuencia |
-| "Las dos hipótesis" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §4 | % de cambio de Rr y de Lm necesarios frente a f_sl |
-| "Prueba con puntos en movimiento" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §5 | Error de cada punto frente a f_sl para las tres hipótesis |
+| Nº | Figura (título) | Archivo y sección | Imagen | Dónde aparece | Qué muestra |
+|---|---|---|---|---|---|
+| 1 | *Validez de la recta*: "Linealización (s = 1)" + "Error de la recta" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) (inicio) | [rb_fig1.png](img/modelado_dlim/rb_fig1.png) | [4.2](#42-hasta-qué-frecuencia-vale-la-recta) | Puntos ω/F frente a ω² coloreados por frecuencia; error de la recta según la frecuencia máxima (límite 3 %) |
+| 2 | "Validez de la recta" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §2 | [altas_fig1.png](img/modelado_dlim/altas_fig1.png) | [4.2](#42-hasta-qué-frecuencia-vale-la-recta) | Error de la recta según la frecuencia máxima |
+| 3 | "Linealización (s = 1, 3-24 Hz)" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | [rb_fig3.png](img/modelado_dlim/rb_fig3.png) | [4.3](#43-resultados-100-a-324-hz) | Recta ajustada sobre los puntos hasta 24 Hz |
+| 4 | "Fuerza JMAG a 100 A" (Excel s = 1 + modelo + línea de 24 Hz) | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | [rb_fig2.png](img/modelado_dlim/rb_fig2.png) | [4.3](#43-resultados-100-a-324-hz) | Curva de fuerza a s = 1 y modelo con Tr, K; se separa por encima de 24 Hz |
+| 5 | "Error del modelo frente a D" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | [rb_fig4.png](img/modelado_dlim/rb_fig4.png) | [5.2](#52-resultados) | Curva de error con mínimo en D_ef; marca de la D física |
+| 6 | "Excel (o) frente a modelo con D_ef (-)" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | [rb_fig5.png](img/modelado_dlim/rb_fig5.png) | [5.2](#52-resultados) | Fuerza frente a f para s = 0,2/0,4/0,6/0,8: puntos JMAG y líneas del modelo |
+| 7–9 | "Caso 1/2/3: s = …, f = … Hz" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) | [vcte_fig1](img/modelado_dlim/vcte_fig1.png), [vcte_fig2](img/modelado_dlim/vcte_fig2.png), [vcte_fig3](img/modelado_dlim/vcte_fig3.png) | [8.2](#82-resultados) | Transitorio de F (con líneas teórica y Excel), iqs/ids, Lme/Rme |
+| 10 | "Efecto de borde: Lme y Rme frente a v" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) | [vcte_fig4.png](img/modelado_dlim/vcte_fig4.png) | [8.2](#82-resultados) | Fórmula de Duncan 0–15 m/s + puntos de Simulink y teóricos (verificación) |
+| 11 | "Validación con JMAG" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) (final) | [vcte_fig5.png](img/modelado_dlim/vcte_fig5.png) | [8.3](#83-interpretación) | F frente a v (JMAG y Simulink) y error frente a v (validación) |
+| 12 | "Parámetros constantes" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §3 | [altas_fig2.png](img/modelado_dlim/altas_fig2.png) | [9.1](#91-el-problema) | Excel frente al modelo constante a s = 1 y error por frecuencia |
+| 13 | "Las dos hipótesis" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §4 | [altas_fig3.png](img/modelado_dlim/altas_fig3.png) | [9.2](#92-dos-explicaciones-probadas) | % de cambio de Rr y de Lm necesarios frente a f_sl |
+| 14 | "Prueba con puntos en movimiento" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §5 | [altas_fig4.png](img/modelado_dlim/altas_fig4.png) | [9.3](#93-prueba-independiente-con-los-puntos-en-movimiento) | Error de cada punto frente a f_sl para las tres hipótesis |
+
+La prueba A ([`test_locked_rotor.slx`](../models/test_locked_rotor.slx)) no tiene figuras guardadas en el repositorio.
 
 ---
 
