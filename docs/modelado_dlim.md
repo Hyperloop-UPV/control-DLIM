@@ -226,7 +226,7 @@ Así que, ajustando una recta de ω/F frente a ω², se obtiene `Tr = √(b/a)` 
 
 ![Error de la recta según hasta dónde se ajusta](img/modelado_dlim/altas_fig1.png)
 
-*Figura 2 — "Validez de la recta" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §2). La misma curva de error que la figura 1, a mayor tamaño: ≤ 3 % hasta 24 Hz y se dispara a partir de 42 Hz. Más allá de 45 Hz no aparecen puntos porque la ordenada `a` sale negativa y no existe Tr.*
+*Figura 2 — "Validez de la recta" ([`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §2). La misma curva de error que la figura 1, a mayor tamaño: ≤ 3 % hasta 24 Hz y se dispara a partir de 42 Hz. Más allá de 45 Hz no aparecen puntos porque la ordenada `a` sale negativa y no existe Tr.*
 
 ### 4.3 Resultados (100 A, 3–24 Hz)
 
@@ -261,7 +261,20 @@ Lm0 = 5.085 mH, Rr = 0.2494 ohm
 
 *Figura 4 — "Fuerza JMAG a 100 A" ([`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx)). Fuerza del Excel a s = 1 (continua) y modelo con Tr y K (discontinua). Coinciden hasta el límite del ajuste (24 Hz, línea punteada); por encima, el modelo da más fuerza que el JMAG (ver [sección 9](#9-paso-6--comportamiento-a-f_sl-alta)).*
 
-**Saturación:** las hojas de 50 a 100 A dan el mismo F/I² (cocientes entre 0,97 y 1,01). **No hay saturación hasta 100 A**, así que los parámetros valen para todo ese rango de corriente.
+**Saturación:** se compara F/I² de las hojas de 50 a 90 A con el de la hoja de 100 A, en la zona s ≥ 0,5 y f ≤ 30 Hz (cálculo en [`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx), sección 4):
+
+| I [A] | Cociente a f = 3–9 Hz | Cociente a f = 12–30 Hz | Mediana (3–30 Hz) |
+|---|---|---|---|
+| 50 | 1,044 – 1,134 | 0,913 – 1,086 | 1,010 |
+| 60 | 1,010 – 1,139 | 0,984 – 1,023 | 0,998 |
+| 70 | 1,011 – 1,129 | 0,992 – 1,035 | 1,002 |
+| 80 | 1,011 – 1,108 | 0,996 – 1,039 | 1,005 |
+| 90 | 1,009 – 1,062 | 0,998 – 1,028 | 1,004 |
+
+- **A f = 3–9 Hz hay una saturación leve a 100 A:** el cociente es siempre mayor que 1, así que con menos corriente se obtiene más fuerza por amperio al cuadrado (hasta un 6 % más a 90 A y un 13 % más a 50 A).
+- **A f = 12–30 Hz no se aprecia saturación:** de 60 a 90 A el cociente queda entre 0,98 y 1,04. La hoja de 50 A tiene más ruido.
+- **Consecuencia:** los parámetros se identifican con la hoja de 100 A, así que a f_sl muy baja (3–9 Hz) pueden quedar ligeramente por debajo de los de corrientes menores. No afecta a la desviación a f_sl alta, que va en la zona contraria (ver [sección 9](#9-paso-6--comportamiento-a-f_sl-alta)).
+- Una versión anterior de este documento decía que no había saturación hasta 100 A, con cocientes entre 0,97 y 1,01. Al repetir el cálculo por tramos de frecuencia, eso solo se cumple fuera de la zona de 3–9 Hz.
 
 ### 4.4 Lo que NO se puede identificar con la fuerza
 
@@ -457,7 +470,7 @@ Más detalles:
 
 ## 9. Paso 6 — Comportamiento a f_sl alta
 
-**Archivo:** [`models/Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx)
+**Archivo:** [`models/Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx)
 
 ### 9.1 El problema
 
@@ -475,7 +488,7 @@ Con parámetros constantes, a s = 1 el modelo **sobreestima siempre la fuerza** 
 
 ![Parámetros constantes: fuerza a s = 1 y error del modelo constante](img/modelado_dlim/altas_fig2.png)
 
-*Figura 12 — "Parámetros constantes" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §3). Izquierda: Excel a s = 1 frente al modelo con parámetros constantes. Derecha: error por frecuencia; por encima de 24 Hz es siempre positivo (el modelo da más fuerza de la real).*
+*Figura 12 — "Parámetros constantes" ([`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §3). Izquierda: Excel a s = 1 frente al modelo con parámetros constantes. Derecha: error por frecuencia; por encima de 24 Hz es siempre positivo (el modelo da más fuerza de la real).*
 
 Salida de MATLAB de las secciones 1–2 del script (vuelve a calcular los parámetros base):
 
@@ -501,7 +514,7 @@ Comprobación (f > fFit): error máx. hipótesis A = 1.6e-12 %, B = 2.3e-14 %
 
 ![Cuánto tiene que cambiar Rr (hipótesis A) o Lm (hipótesis B) frente a f_sl](img/modelado_dlim/altas_fig3.png)
 
-*Figura 13 — "Las dos hipótesis" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §4). Porcentaje del valor a baja frecuencia que necesita cada parámetro para reproducir la fila s = 1. Hasta 24 Hz los dos se dejan constantes (100 %).*
+*Figura 13 — "Las dos hipótesis" ([`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §4). Porcentaje del valor a baja frecuencia que necesita cada parámetro para reproducir la fila s = 1. Hasta 24 Hz los dos se dejan constantes (100 %).*
 
 ### 9.3 Prueba independiente con los puntos en movimiento
 
@@ -524,7 +537,7 @@ Salida de MATLAB (tabla `res`; errores rms en %, «bajo» = f_sl ≤ 24 Hz, «al
 
 ![Error en los puntos en movimiento frente a f_sl para las tres hipótesis](img/modelado_dlim/altas_fig4.png)
 
-*Figura 14 — "Prueba con puntos en movimiento" ([`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §5). |Error| de cada punto frente a f_sl. Por debajo de 24 Hz las tres hipótesis se solapan. Por encima, la constante (azul) se dispara y A y B se quedan más abajo. Los puntos con f_sl < 3 Hz tienen 8–14 % de error en las tres.*
+*Figura 14 — "Prueba con puntos en movimiento" ([`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §5). |Error| de cada punto frente a f_sl. Por debajo de 24 Hz las tres hipótesis se solapan. Por encima, la constante (azul) se dispara y A y B se quedan más abajo. Los puntos con f_sl < 3 Hz tienen 8–14 % de error en las tres.*
 
 ### 9.4 Conclusiones
 
@@ -546,6 +559,135 @@ Salida de MATLAB (tabla `res`; errores rms en %, «bajo» = f_sl ≤ 24 Hz, «al
 
 - **Para acelerar con el H8 bastan los parámetros constantes.** La tabla solo haría falta para el frenado a contracorriente o para otro motor.
 
+### 9.6 Por qué falla: descartes y localización del problema
+
+**Archivo:** [`models/Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx). Usa solo `datosDLIM_H8.xlsx`.
+
+Las secciones anteriores muestran **que** el modelo constante falla por encima de f_sl ≈ 24 Hz. Este script intenta averiguar **por qué**: descarta las causas que se pueden descartar con los datos y comprueba si el problema está en el raíl o en el primario.
+
+#### Resumen
+
+| Pregunta | Respuesta | Figura |
+|---|---|---|
+| ¿Hay problema? | Sí: por encima de 24 Hz el modelo da hasta un 89 % más de fuerza que el JMAG. | 15 |
+| ¿Es el efecto de borde? | No: el error aparece a s = 1, donde v = 0 y el efecto de borde no existe. | 15 |
+| ¿Es saturación? | No: el error a f alta es igual a 50, 70 y 100 A. | 16 |
+| ¿Es el paso polar? | No: τ solo escala los parámetros (sin figura). | — |
+| ¿Raíl o primario? | Raíl: el error se ordena por f_sl, no por f. | 17 |
+| ¿Qué mecanismo físico? | Probablemente el efecto pelicular en el raíl. Falta el espesor del raíl para comprobarlo. | 18 |
+
+#### El problema (sección 2 del script) y descarte del efecto de borde (sección 3)
+
+![Fuerza a s = 1 del JMAG frente al modelo constante, y error del modelo frente a f](img/modelado_dlim/causa_fig1.png)
+
+*Figura 15 — "Problema a s = 1" ([`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §2).*
+
+- **Qué se compara:** con el vehículo parado (s = 1), f y f_sl son la misma frecuencia. El modelo usa los parámetros constantes sacados de la recta de 3–24 Hz.
+- **Izquierda:** el JMAG (círculos) y el modelo (línea) suben hasta ~1050 N cerca de 8 Hz y luego bajan. Coinciden hasta la línea de 24 Hz; por encima, el modelo queda **siempre por encima** del JMAG, y cada vez más.
+- **Derecha:** el error oscila entre −4 % y +4 % hasta 24 Hz. Por encima sube: ~+12 % a 30 Hz, una meseta en torno al +30 % entre 48 y 57 Hz, y +89 % a 69 Hz.
+- **Descarte del efecto de borde:** a s = 1, v = 0, Q → ∞, Lme = Lm0 y Rme = 0. En esta fila el efecto de borde no existe, y aun así aparece la desviación. Por tanto no es el efecto de borde.
+
+#### Descarte de la saturación (sección 4 del script)
+
+![Error del modelo constante a s = 1 con las hojas de 50, 70 y 100 A](img/modelado_dlim/causa_fig2.png)
+
+*Figura 16 — "Saturación: error frente a f" ([`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §4).*
+
+- **Qué se compara:** la misma curva de error que en la figura 15, con las hojas de 50, 70 y 100 A. Cada hoja tiene su propia recta hasta 24 Hz (Tr = 20,50 / 21,05 / 20,39 ms).
+- **70 y 100 A** están prácticamente superpuestas en todo el rango.
+- **50 A** sigue la misma forma, con más ruido:
+  - por debajo de 10 Hz queda unos 10 puntos más abajo (~−10 %);
+  - a 60–69 Hz se aplana en ~57 %.
+- **Razonamiento:** si la causa fuera la saturación, la curva de 100 A estaría claramente por encima de la de 50 A a f alta, y no lo está. La diferencia entre corrientes aparece a f **baja** (3–9 Hz): es la saturación leve descrita en la [sección 4.3](#43-resultados-100-a-324-hz), en la zona donde el modelo acierta.
+
+#### Descarte del paso polar (sección 5 del script)
+
+Se recalculan Lm0, Rr y D_ef con τ = 0,09 / 0,114 / 0,14 m. Tr y K no dependen de τ.
+
+| τ [m] | Lm0 [mH] | Rr [Ω] | D_ef [m] | D_ef/(4τ) | Error rms |
+|---|---|---|---|---|---|
+| 0,090 | 4,015 | 0,1969 | 1,393 | 3,87 | 7,13 % |
+| 0,114 | 5,085 | 0,2494 | 1,765 | 3,87 | 7,13 % |
+| 0,140 | 6,245 | 0,3062 | 2,168 | 3,87 | 7,13 % |
+
+τ solo escala los parámetros: el error no cambia.
+
+#### Prueba clave: ¿raíl (f_sl) o primario (f)? (sección 6 del script)
+
+![Error del modelo frente a f_sl y frente a f, coloreado por slip](img/modelado_dlim/causa_fig3.png)
+
+*Figura 17 — "Error frente a f_sl y frente a f" ([`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §6).*
+
+- **La idea:** con el vehículo parado, f y f_sl coinciden y no se pueden separar. Con el motor en movimiento, f_sl = s·f, así que se separan.
+  - Si la causa estuviera en el **primario** (por ejemplo, pérdidas en el hierro), el error dependería de f.
+  - Si está en el **raíl** (efecto pelicular, reparto de la corriente), dependería de f_sl.
+- **Qué se dibuja:** las dos subgráficas tienen los mismos 221 puntos (0,1 ≤ s ≤ 1, F > 200 N) con el mismo error del modelo constante con D_ef. Solo cambia el eje horizontal. El color es el slip.
+- **Izquierda (frente a f_sl):** los puntos forman una "V" bastante ordenada.
+  - El error está alrededor de 0 entre ~5 y ~24 Hz.
+  - Por encima de ~30 Hz sube de forma clara, hasta +30 %.
+  - El grupo de +5 a +14 % con f_sl < 5 Hz son los puntos cerca de la velocidad síncrona, donde Duncan aproxima peor el efecto de borde ([sección 9.4](#94-conclusiones)).
+- **Derecha (frente a f):** los mismos puntos están mucho más revueltos. A 50–69 Hz hay errores entre −7 % y +30 % mezclados.
+
+| Medida | Frente a f_sl | Frente a f | Frente a v |
+|---|---|---|---|
+| Correlación con el error | 0,64 | 0,22 | −0,35 |
+| Dispersión media dentro de tramos de 6 Hz | 4,2 % | 6,7 % | — |
+
+Ejemplo con la misma frecuencia del inversor, f = 60 Hz:
+
+| s | f_sl [Hz] | Error |
+|---|---|---|
+| 0,1 | 6 | +2,7 % |
+| 0,3 | 18 | −4,4 % |
+| 0,5 | 30 | +2,8 % |
+| 0,7 | 42 | +4,7 % |
+| 0,9 | 54 | +24,7 % |
+
+Con la misma f, el error solo se dispara cuando f_sl es alta.
+
+**Matiz:** por encima de 30 Hz, en la gráfica izquierda la "V" se abre en dos ramas.
+- Los puntos de slip alto (s ≈ 0,9–1, vehículo lento, en amarillo) llegan a +20–30 %.
+- Los de slip medio (s ≈ 0,5–0,7) se quedan entre 0 y +8 %.
+
+Para la misma f_sl, cuanto más rápido va el vehículo, menor es el error. Probablemente se mezcla con el efecto de borde: el término de Duncan reduce la fuerza del modelo con la velocidad y compensa en parte la sobreestimación (de ahí la correlación de −0,35 con v). **No está demostrado.** No invalida la conclusión, porque f_sl ordena el error mucho mejor que f, pero indica que f_sl no lo explica todo por sí sola.
+
+**Conclusión:** el error se ordena por la frecuencia que ve el raíl, no por la del inversor. El problema está en cómo se modela el **raíl**, no el primario.
+
+#### Indicio físico: profundidad de penetración (sección 7 del script)
+
+![Profundidad de penetración en aluminio frente a f_sl](img/modelado_dlim/causa_fig4.png)
+
+*Figura 18 — "Profundidad de penetración en el raíl" ([`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §7).*
+
+- **Qué se dibuja:** δ = √(2ρ/(ω·μ0)) con ρ = 2,82·10⁻⁸ Ω·m (aluminio puro a 20 °C). Es la profundidad a la que penetran las corrientes inducidas en el aluminio. Una aleación tiene mayor resistividad, y con ella toda la curva sube.
+- **Valores:** δ ≈ 30 mm a 8 Hz, 17 mm a 24 Hz y 12 mm a 50 Hz.
+- **Lo que falta:** el espesor del raíl está sin rellenar (`e_rail = NaN`, **[SIN CONFIRMAR]**). Por eso todavía no aparece en la figura la línea del espesor ni el punto de cruce con δ.
+- **Cómo se usará:** si el cruce cae cerca de 24 Hz, encajará con la explicación del efecto pelicular.
+  - Por debajo de esa frecuencia, la corriente usa todo el espesor del raíl y Rr y Lm fijos valen.
+  - Por encima, la corriente se concentra cerca de la superficie y el circuito equivalente cambia.
+  - Es un **indicio**, no una prueba.
+
+#### Conclusiones
+
+**Demostrado con datos (`datosDLIM_H8.xlsx`):**
+- El modelo con parámetros constantes **sobreestima la fuerza** cuando f_sl pasa de ~24 Hz.
+- **No es el efecto de borde:** el error aparece con v = 0.
+- **No es saturación:** el error a f alta es igual a 50, 70 y 100 A. La saturación leve que hay está a f baja (3–9 Hz).
+- **No es el paso polar:** τ solo escala los parámetros.
+- **El problema está en el raíl:** el error depende de f_sl, no de f.
+
+**Probable, sin demostrar:**
+- **Efecto pelicular y redistribución de la corriente** en el raíl macizo, que hacen que la impedancia equivalente del secundario dependa de f_sl.
+- No se puede saber si lo que cambia es la Rr equivalente o la Lm equivalente. Las dos opciones corrigen el error casi igual de bien ([sección 9.3](#93-prueba-independiente-con-los-puntos-en-movimiento)), y con solo la fuerza no se distinguen.
+
+**Para confirmarlo, pedir al JMAG:**
+- Espesor del raíl (para rellenar `e_rail`).
+- Tensión, corriente, P y Q por fase a s = 1 a varias frecuencias. Separa la parte resistiva de la inductiva y decide entre Rr y Lm.
+- Mapas de densidad de corriente en el raíl a 10, 30 y 60 Hz. Sería la prueba visual directa del efecto pelicular.
+- Si el modelo de JMAG incluye pérdidas en el hierro.
+
+**Consecuencia práctica:** al acelerar con el H8, f_sl se queda entre ~8 y ~25 Hz, donde el modelo constante funciona bien. No hace falta corregir nada para la aceleración ([sección 9.5](#95-por-qué-no-afecta-a-la-aceleración-del-h8)).
+
 ---
 
 ## 10. Mapa de figuras
@@ -555,7 +697,7 @@ Todas las figuras se generan al ejecutar los *live scripts* de [`models/`](../mo
 | Nº | Figura (título) | Archivo y sección | Imagen | Dónde aparece | Qué muestra |
 |---|---|---|---|---|---|
 | 1 | *Validez de la recta*: "Linealización (s = 1)" + "Error de la recta" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) (inicio) | [rb_fig1.png](img/modelado_dlim/rb_fig1.png) | [4.2](#42-hasta-qué-frecuencia-vale-la-recta) | Puntos ω/F frente a ω² coloreados por frecuencia; error de la recta según la frecuencia máxima (límite 3 %) |
-| 2 | "Validez de la recta" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §2 | [altas_fig1.png](img/modelado_dlim/altas_fig1.png) | [4.2](#42-hasta-qué-frecuencia-vale-la-recta) | Error de la recta según la frecuencia máxima |
+| 2 | "Validez de la recta" | [`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §2 | [altas_fig1.png](img/modelado_dlim/altas_fig1.png) | [4.2](#42-hasta-qué-frecuencia-vale-la-recta) | Error de la recta según la frecuencia máxima |
 | 3 | "Linealización (s = 1, 3-24 Hz)" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | [rb_fig3.png](img/modelado_dlim/rb_fig3.png) | [4.3](#43-resultados-100-a-324-hz) | Recta ajustada sobre los puntos hasta 24 Hz |
 | 4 | "Fuerza JMAG a 100 A" (Excel s = 1 + modelo + línea de 24 Hz) | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | [rb_fig2.png](img/modelado_dlim/rb_fig2.png) | [4.3](#43-resultados-100-a-324-hz) | Curva de fuerza a s = 1 y modelo con Tr, K; se separa por encima de 24 Hz |
 | 5 | "Error del modelo frente a D" | [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | [rb_fig4.png](img/modelado_dlim/rb_fig4.png) | [5.2](#52-resultados) | Curva de error con mínimo en D_ef; marca de la D física |
@@ -563,9 +705,13 @@ Todas las figuras se generan al ejecutar los *live scripts* de [`models/`](../mo
 | 7–9 | "Caso 1/2/3: s = …, f = … Hz" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) | [vcte_fig1](img/modelado_dlim/vcte_fig1.png), [vcte_fig2](img/modelado_dlim/vcte_fig2.png), [vcte_fig3](img/modelado_dlim/vcte_fig3.png) | [8.2](#82-resultados) | Transitorio de F (con líneas teórica y Excel), iqs/ids, Lme/Rme |
 | 10 | "Efecto de borde: Lme y Rme frente a v" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) | [vcte_fig4.png](img/modelado_dlim/vcte_fig4.png) | [8.2](#82-resultados) | Fórmula de Duncan 0–15 m/s + puntos de Simulink y teóricos (verificación) |
 | 11 | "Validación con JMAG" | [`Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) (final) | [vcte_fig5.png](img/modelado_dlim/vcte_fig5.png) | [8.3](#83-interpretación) | F frente a v (JMAG y Simulink) y error frente a v (validación) |
-| 12 | "Parámetros constantes" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §3 | [altas_fig2.png](img/modelado_dlim/altas_fig2.png) | [9.1](#91-el-problema) | Excel frente al modelo constante a s = 1 y error por frecuencia |
-| 13 | "Las dos hipótesis" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §4 | [altas_fig3.png](img/modelado_dlim/altas_fig3.png) | [9.2](#92-dos-explicaciones-probadas) | % de cambio de Rr y de Lm necesarios frente a f_sl |
-| 14 | "Prueba con puntos en movimiento" | [`Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) §5 | [altas_fig4.png](img/modelado_dlim/altas_fig4.png) | [9.3](#93-prueba-independiente-con-los-puntos-en-movimiento) | Error de cada punto frente a f_sl para las tres hipótesis |
+| 12 | "Parámetros constantes" | [`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §3 | [altas_fig2.png](img/modelado_dlim/altas_fig2.png) | [9.1](#91-el-problema) | Excel frente al modelo constante a s = 1 y error por frecuencia |
+| 13 | "Las dos hipótesis" | [`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §4 | [altas_fig3.png](img/modelado_dlim/altas_fig3.png) | [9.2](#92-dos-explicaciones-probadas) | % de cambio de Rr y de Lm necesarios frente a f_sl |
+| 14 | "Prueba con puntos en movimiento" | [`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) §5 | [altas_fig4.png](img/modelado_dlim/altas_fig4.png) | [9.3](#93-prueba-independiente-con-los-puntos-en-movimiento) | Error de cada punto frente a f_sl para las tres hipótesis |
+| 15 | "Problema a s = 1" | [`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §2 | [causa_fig1.png](img/modelado_dlim/causa_fig1.png) | [9.6](#96-por-qué-falla-descartes-y-localización-del-problema) | Fuerza a s = 1 (JMAG y modelo constante) y error frente a f |
+| 16 | "Saturación: error frente a f" | [`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §4 | [causa_fig2.png](img/modelado_dlim/causa_fig2.png) | [9.6](#96-por-qué-falla-descartes-y-localización-del-problema) | Error del modelo constante a s = 1 con las hojas de 50, 70 y 100 A |
+| 17 | "Error frente a f_sl y frente a f" | [`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §6 | [causa_fig3.png](img/modelado_dlim/causa_fig3.png) | [9.6](#96-por-qué-falla-descartes-y-localización-del-problema) | Mismo error dibujado frente a f_sl y frente a f, coloreado por slip |
+| 18 | "Profundidad de penetración en el raíl" | [`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) §7 | [causa_fig4.png](img/modelado_dlim/causa_fig4.png) | [9.6](#96-por-qué-falla-descartes-y-localización-del-problema) | δ del aluminio frente a f_sl; falta la línea del espesor del raíl |
 
 La prueba A ([`test_locked_rotor.slx`](../models/test_locked_rotor.slx)) no tiene figuras guardadas en el repositorio.
 
@@ -613,7 +759,8 @@ La prueba A ([`test_locked_rotor.slx`](../models/test_locked_rotor.slx)) no tien
 - [ ] Rs: medir con óhmetro de 4 hilos (Rs = R entre fases / 2 si está en estrella).
 - [ ] Tensión de bus: ¿200 o 220 V?
 - [ ] Longitud del núcleo y número de polos del modelo JMAG.
-- [ ] Espesor del raíl.
+- [ ] Espesor del raíl (rellenar `e_rail` en la sección 7 de [`Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx)).
+- [ ] Mapas de densidad de corriente en el raíl a 10, 30 y 60 Hz (JMAG), y si el modelo JMAG incluye pérdidas en el hierro.
 - [ ] De qué motor son [`Datos/20230208_Barrido_DLIM_Resultados.xlsx`](../Datos/20230208_Barrido_DLIM_Resultados.xlsx) y [`Datos/20240206_Barrido_DLIM_Resultados.csv`](../Datos/20240206_Barrido_DLIM_Resultados.csv).
 
 ### Ensayos a pedir al JMAG
@@ -646,7 +793,8 @@ Requisitos: MATLAB con Simulink (los scripts son *live scripts* `.mlx`).
 | 1–2. Identificación (Tr, Lm0, Rr) y ajuste de D_ef | [`models/Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) | Tablas de las secciones [4.3](#43-resultados-100-a-324-hz) y [5.2](#52-resultados) |
 | 4. Prueba A (v = 0) | [`models/test_locked_rotor.slx`](../models/test_locked_rotor.slx) | Comprobación visual de la fuerza (sin script de resultados) |
 | 5. Prueba A2 (v constante) | [`models/Resultados_v_cte.mlx`](../models/Resultados_v_cte.mlx) + [`test_velocidad_cte.slx`](../models/test_velocidad_cte.slx) | Tablas de la [sección 8.2](#82-resultados) |
-| 6. f_sl alta | [`models/Altas_frecuencias.mlx`](../models/Altas_frecuencias.mlx) | Tablas de la [sección 9](#9-paso-6--comportamiento-a-f_sl-alta) |
+| 6. f_sl alta | [`models/Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx) | Tablas de la [sección 9](#9-paso-6--comportamiento-a-f_sl-alta) |
+| 6b. Causa del error a f_sl alta (descartes y f_sl frente a f) | [`models/Causa_fallo_altas_frecuencias.mlx`](../models/Causa_fallo_altas_frecuencias.mlx) | [Sección 9.6](#96-por-qué-falla-descartes-y-localización-del-problema) y cocientes de saturación de la [sección 4.3](#43-resultados-100-a-324-hz) |
 
 Los datos de entrada están en [`models/datosDLIM_H8.xlsx`](../models/datosDLIM_H8.xlsx), hoja `S_0,1_F_3,69_Amp_100`.
 
