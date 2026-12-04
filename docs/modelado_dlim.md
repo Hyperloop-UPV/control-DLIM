@@ -197,21 +197,119 @@ F = (3/2)·(π/τ)·Lme·(iqs·idr − ids·iqr)
 
 **Archivo:** [`models/Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx) (primera parte)
 
-### 4.1 Idea
+### 4.1 Idea y deducción
 
-Con el vehículo parado (s = 1, v = 0) no hay efecto de borde y el motor se comporta como un rotativo con el rotor bloqueado. Con corriente impuesta de amplitud I, la fuerza depende de la pulsación ω así:
+Con el vehículo parado (s = 1, v = 0) no hay efecto de borde y el motor se comporta como un rotativo con el rotor bloqueado. En ese caso se puede deducir a mano una fórmula cerrada de la fuerza, y de ella sacar los parámetros con una recta. Los pasos son estos.
 
-```
-F = K·ω / (1 + (ω·Tr)²),     K = (3/2)·(π/τ)·(Lm0²/Lr)·I²·Tr
-```
+#### Paso 1 — Ecuaciones del secundario (raíl) en ejes dq
 
-Esta curva no es lineal, pero se puede **linealizar**:
+Son las dos filas del secundario de la ecuación de tensiones de la [sección 2.4](#24-ecuaciones-dq-convención-de-krause-ejes-síncronos), escritas término a término:
 
 ```
-ω/F = a + b·ω²,     con a = 1/K  y  b = Tr²/K
+v_qr = Rr·iqr + dλqr/dt + (ωe − ωr)·λdr + Rr·f(Q)·(iqs + iqr)
+v_dr = Rr·idr + dλdr/dt − (ωe − ωr)·λqr + Rr·f(Q)·(ids + idr)
 ```
 
-Así que, ajustando una recta de ω/F frente a ω², se obtiene `Tr = √(b/a)` y `K = 1/a`.
+| Término | Significado |
+|---|---|
+| `Rr·iqr`, `Rr·idr` | Caída de tensión en la resistencia del raíl |
+| `dλqr/dt`, `dλdr/dt` | Variación del flujo |
+| `±(ωe − ωr)·λ` | Términos de desacoplo: aparecen porque los ejes dq giran respecto al raíl (a la pulsación de deslizamiento ωe − ωr) |
+| `Rr·f(Q)·(…)` | Pérdidas por el efecto de borde (`Rme = Rr·f(Q)`, ver [2.3](#23-efecto-de-borde-de-duncan)) |
+
+Flujos del secundario:
+
+```
+λqr = Llr·iqr + Lm0·(1 − f(Q))·(iqs + iqr)
+λdr = Llr·idr + Lm0·(1 − f(Q))·(ids + idr)
+```
+
+#### Paso 2 — Simplificaciones con el vehículo parado
+
+- **El raíl no está alimentado** (está en cortocircuito): `v_qr = v_dr = 0`.
+- **Vehículo parado:** `v = 0`, así que `ωr = 0` y `ωsl = ωe − ωr = ωe = 2π·f` (f = frecuencia de alimentación).
+- **Sin efecto de borde:** con v = 0, `Q → ∞` y `f(Q) = 0`.
+- **Régimen permanente:** en ejes síncronos las magnitudes son constantes, así que `dλ/dt = 0`.
+- **Corriente impuesta:** el Excel da la amplitud (el módulo) de la corriente, I. Como el origen del ángulo de los ejes dq es libre, se colocan de forma que toda la corriente del primario caiga en el eje q: `iqs = I`, `ids = 0`.
+
+Con esto, las ecuaciones del secundario quedan:
+
+```
+Rr·iqr + ωe·λdr = 0        (1)
+Rr·idr − ωe·λqr = 0        (2)
+
+λqr = Lr·iqr + Lm0·I       (con Lr = Llr + Lm0)
+λdr = Lr·idr
+```
+
+#### Paso 3 — Corrientes del secundario
+
+Sustituyendo λdr en (1):
+
+```
+Rr·iqr + ωe·Lr·idr = 0    →    iqr = −(Lr/Rr)·ωe·idr = −ωe·Tr·idr      (Tr = Lr/Rr)
+```
+
+Sustituyendo λqr en (2) y, después, iqr:
+
+```
+Rr·idr = ωe·(Lr·iqr + Lm0·I)
+Rr·idr = ωe·(−ωe·Tr·Lr·idr + Lm0·I)
+idr·Rr·(1 + (ωe·Tr)²) = ωe·Lm0·I
+
+idr = (Lm0·I / Rr) · ωe / (1 + (ωe·Tr)²)
+```
+
+#### Paso 4 — Fuerza
+
+Se parte de la fuerza de la [sección 2.4](#24-ecuaciones-dq-convención-de-krause-ejes-síncronos), con `Lme = Lm0·(1 − f(Q)) = Lm0` (porque f(Q) = 0), `iqs = I` e `ids = 0`:
+
+```
+F = (3/2)·(π/τ)·Lm0·(iqs·idr − ids·iqr) = (3/2)·(π/τ)·Lm0·I·idr
+```
+
+Sustituyendo idr:
+
+```
+F = (3/2)·(π/τ)·(Lm0²/Rr)·I² · ωe / (1 + (ωe·Tr)²)  =  K · ωe / (1 + (ωe·Tr)²)
+
+K = (3/2)·(π/τ)·(Lm0²/Rr)·I²  =  (3/2)·(π/τ)·(Lm0²/Lr)·I²·Tr
+```
+
+Las dos formas de K son iguales, porque `Tr/Lr = 1/Rr`.
+
+#### Paso 5 — Linealización para ajustar los datos del Excel
+
+La curva F(ωe) no es lineal, pero se puede convertir en una recta. Se invierte y se multiplica por ωe:
+
+```
+1/F   = (1 + ωe²·Tr²) / (K·ωe)
+ωe/F  = (1 + ωe²·Tr²) / K
+
+ωe/F  = 1/K + (Tr²/K)·ωe²        con ωe = ω = 2π·f
+```
+
+Es una recta `y = a + b·x`, con `x = ω²`, `y = ω/F`, `a = 1/K` y `b = Tr²/K`. Ajustándola a los puntos del Excel a s = 1:
+
+```
+Tr = √(b/a)          K = 1/a
+```
+
+#### Paso 6 — De Tr y K a los parámetros del circuito
+
+De K se despeja la única combinación de inductancias que aparece en la fuerza:
+
+```
+Lm0²/Lr = K / ((3/2)·(π/τ)·I²·Tr)
+```
+
+Para separar Lm0 y Rr hace falta una hipótesis sobre la dispersión del raíl ([sección 4.4](#44-lo-que-no-se-puede-identificar-con-la-fuerza)). Con **[SUPUESTO] Llr = 0**, se tiene Lr = Lm0, y por tanto:
+
+```
+Lm0 = Lm0²/Lr = K / ((3/2)·(π/τ)·I²·Tr)          Rr = Lr/Tr = Lm0/Tr
+```
+
+Es exactamente lo que calcula [`Resultados_rotor_bloqueado.mlx`](../models/Resultados_rotor_bloqueado.mlx).
 
 ### 4.2 Hasta qué frecuencia vale la recta
 
@@ -282,6 +380,7 @@ Lm0 = 5.085 mH, Rr = 0.2494 ohm
 - **[SUPUESTO] Llr = 0** → de ahí salen Lm0 y Rr.
 - **[SUPUESTO] Lls = 0,1·Lm0** (≈ 0,5 mH). Solo afecta a la tensión, no a la fuerza.
 - Para resolverlo haría falta un ensayo **sin raíl** (da Ls = Lls + Lm0).
+- El supuesto Llr = 0 **no es** la causa de que el ajuste falle por encima de 24 Hz: con cualquier Llr constante, la curva a s = 1 sale idéntica. Ver la [sección 9.7](#97-puede-deberse-a-llr-y-rr).
 
 ---
 
@@ -687,6 +786,93 @@ Para la misma f_sl, cuanto más rápido va el vehículo, menor es el error. Prob
 - Si el modelo de JMAG incluye pérdidas en el hierro.
 
 **Consecuencia práctica:** al acelerar con el H8, f_sl se queda entre ~8 y ~25 Hz, donde el modelo constante funciona bien. No hace falta corregir nada para la aceleración ([sección 9.5](#95-por-qué-no-afecta-a-la-aceleración-del-h8)).
+
+### 9.7 ¿Puede deberse a Llr y Rr?
+
+> **[CALCULADO FUERA DEL REPO]** — Los números de esta sección se han calculado con `datosDLIM_H8.xlsx` y las mismas fórmulas y el mismo procedimiento que [`Comparacion_frecuencias.mlx`](../models/Comparacion_frecuencias.mlx): recta hasta 24 Hz; D_ef ajustada con los 202 puntos en movimiento; error rms separado en f_sl ≤ 24 Hz y f_sl > 24 Hz. El script todavía no está en el repositorio.
+
+La deducción de la [sección 4.1](#41-idea-y-deducción) supone que **Llr y Rr son constantes** y que **Llr = 0**. Esta sección comprueba cuál de esas dos suposiciones puede explicar el fallo por encima de 24 Hz.
+
+#### 1) Una Llr constante NO lo arregla
+
+La fuerza a s = 1 solo depende de dos combinaciones de parámetros, **Tr = Lr/Rr** y **Lm0²/Lr**, y las dos salen fijadas por la recta. Si se supone otra Llr constante y se vuelven a identificar Lm0 y Rr, la curva F(f) a s = 1 sale **exactamente igual**, y también su error:
+
+| Llr supuesta | Lm0 [mH] | Rr [Ω] | Error a s = 1 (24 / 30 / 69 Hz) | D_ef [m] | Error en movimiento, f_sl ≤ 24 Hz | Error en movimiento, f_sl > 24 Hz |
+|---|---|---|---|---|---|---|
+| 0 | 5,085 | 0,2494 | +1,0 / +11,7 / +88,8 % | 1,764 | 4,20 % | 11,47 % |
+| 0,1·Lm0 | 5,594 | 0,3017 | +1,0 / +11,7 / +88,8 % | 1,901 | 4,71 % | 11,00 % |
+| 0,3·Lm0 | 6,611 | 0,4214 | +1,0 / +11,7 / +88,8 % | 2,186 | 5,52 % | 10,58 % |
+| 0,5·Lm0 | 7,628 | 0,5611 | +1,0 / +11,7 / +88,8 % | 2,466 | 6,09 % | 10,43 % |
+| 1,0·Lm0 | 10,171 | 0,9974 | +1,0 / +11,7 / +88,8 % | 3,127 | 6,96 % | 10,36 % |
+
+- A s = 1 no cambia nada: el supuesto **Llr = 0 no es la causa** del fallo.
+- En movimiento, una Llr mayor mejora un poco la zona alta (de 11,5 % a 10,4 %), pero empeora la zona de trabajo (de 4,2 % a 7,0 %). En conjunto, no compensa.
+- De paso se ve que **D_ef también depende de Llr** (de 1,76 m a 3,13 m): es otro motivo para tratarla como parámetro de ajuste y no como una longitud física.
+
+**Conclusión:** con parámetros **constantes**, ningún reparto de Llr y Rr puede reproducir la curva por encima de 24 Hz. El problema es que el raíl no se comporta como **una sola** R y **una sola** L: sus valores equivalentes cambian con f_sl.
+
+#### 2) Qué tendría que cambiar con f_sl, y en qué sentido
+
+A frecuencia alta (ωe·Tr ≫ 1), la fórmula del Paso 4 se aproxima a:
+
+```
+F ≈ (3/2)·(π/τ)·I² · Lm0²·Rr / (ωe·Lr²)        →    F·f ≈ constante
+```
+
+Es decir, con parámetros constantes el modelo predice que **F·f tiende a un valor constante**. En el JMAG, en cambio, F·f **baja**:
+
+| f [Hz] (s = 1) | 24 | 30 | 45 | 60 | 69 |
+|---|---|---|---|---|---|
+| F·f, Excel [N·Hz] | 14 683 | 13 755 | 12 991 | 11 408 | 8 578 |
+| F·f, modelo constante [N·Hz] | 14 836 | 15 365 | 15 926 | 16 132 | 16 198 |
+
+Para que el modelo siga al JMAG, la combinación **Lm²·Rr/Lr²** tiene que **bajar** al subir f_sl. Hay tres formas de conseguirlo:
+
+| Hipótesis | Qué cambia | Cuánto, para reproducir s = 1 |
+|---|---|---|
+| A | **Rr baja** (Lm y Llr fijas) | Hasta el 52 % a 69 Hz (0,249 → 0,131 Ω) |
+| B | **Lm baja** (Rr y Llr fijas) | Hasta el 12 % a 69 Hz (5,09 → 0,60 mH) |
+| C | **Llr sube** (Rr y Lm0 fijas) | 0,17 mH (3 % de Lm0) a 27 Hz, 0,31 mH (6 %) a 30 Hz, 0,56 mH (11 %) a 45 Hz, 0,98 mH (19 %) a 60 Hz, 1,92 mH (38 %) a 69 Hz |
+
+Las tres reproducen la fila s = 1 exactamente; la hipótesis C, con un error de 3,5·10⁻¹⁴ %. Probadas con los puntos en movimiento (que no se usan para construirlas):
+
+| Hipótesis | D_ef [m] | Error total | f_sl ≤ 24 Hz | f_sl > 24 Hz |
+|---|---|---|---|---|
+| Constante | 1,764 | 7,13 % | 4,20 % | 11,47 % |
+| A: Rr variable | 1,794 | 4,85 % | 4,20 % | 6,15 % |
+| B: Lm variable | 1,805 | 5,01 % | 4,20 % | 6,56 % |
+| C: Llr variable | 1,817 | 5,19 % | 4,21 % | 7,03 % |
+
+Las tres reducen el error por encima de 24 Hz a algo más de la mitad, con resultados parecidos entre sí. **Con solo la fuerza no se puede saber cuál es la buena.**
+
+#### 3) Qué dice la física (contraste, no demostración)
+
+- **El efecto pelicular "clásico" empujaría en el sentido contrario.** En un conductor macizo, al subir la frecuencia, la corriente se concentra en la superficie: la **resistencia en alterna sube** y la inductancia interna baja. Es lo que pasa en las barras profundas de los motores rotativos. Con el modelo a 60 Hz y s = 1:
+  - Rr × 1,2 → la fuerza **sube** un 19,1 %;
+  - Rr × 0,8 → la fuerza **baja** un 19,5 %;
+  - Llr = 0,2·Lm0 (con Rr y Lm0 fijas) → la fuerza **baja** un 30,2 %.
+
+  Si el efecto pelicular solo subiera Rr y bajara Llr, el modelo daría **todavía más** fuerza de la real y el error **aumentaría**. Los datos piden lo contrario.
+- **La hipótesis A (Rr baja) es poco plausible físicamente:** la resistencia en alterna de un conductor no disminuye con la frecuencia. Ajusta bien los números, pero como parámetro de ajuste, no como descripción física.
+- **Las hipótesis B (Lm baja) y C (Llr sube) sí son coherentes** con una explicación física. Al subir f_sl, el campo penetra menos en el raíl (δ ≈ 17 mm a 24 Hz, ver la figura 18) y las corrientes inducidas lo "apantallan": una parte menor del flujo del primario acopla con el raíl. En el circuito equivalente eso aparece como **menos inductancia magnetizante** o como **más dispersión del secundario**. Las dos formas son casi equivalentes en la fuerza, y por eso B y C dan errores tan parecidos.
+- Que esta sea la explicación correcta **no está demostrado**: es la interpretación compatible con los datos y con la física de los conductores macizos.
+
+#### 4) Resumen y cómo distinguirlo
+
+| Afirmación | Estado |
+|---|---|
+| Con Llr y Rr **constantes** no se puede reproducir la curva por encima de 24 Hz, valga lo que valga Llr | ✅ Demostrado (tabla del punto 1) |
+| El supuesto Llr = 0 no es la causa del fallo | ✅ Demostrado |
+| Los parámetros equivalentes del raíl tienen que depender de f_sl, de forma que Lm²·Rr/Lr² baje | ✅ Demostrado (tendencia de F·f) |
+| Una Rr que baje, una Lm que baje o una Llr que suba corrigen el error casi igual | ✅ Comprobado con los puntos en movimiento |
+| Lo físicamente más coherente es que baje Lm o suba Llr (apantallamiento del campo), no que baje Rr | ⚠️ Interpretación, sin demostrar |
+| Cuál de los tres parámetros cambia de verdad | ❌ No se puede saber con la fuerza |
+
+**Para distinguirlo** hacen falta tensión, corriente, P y Q por fase a s = 1 a varias frecuencias:
+- **P** (potencia activa) depende sobre todo de la parte resistiva: separa Rr.
+- **Q** (potencia reactiva) depende de la parte inductiva: separa Lm de Llr.
+- Si además se hace el ensayo sin raíl (Ls = Lls + Lm0), se puede saber si lo que cambia es la magnetizante o la dispersión.
+- Ver los pendientes de la [sección 12](#12-pendientes-y-preguntas-abiertas).
 
 ---
 
